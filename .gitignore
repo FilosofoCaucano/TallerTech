@@ -12,3 +12,7 @@ Thumbs.db
 
 venv/
 env/
+
+# Bases de datos locales y Python compilado
+*.db
+*.pyc
