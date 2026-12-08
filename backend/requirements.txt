@@ -4,7 +4,4 @@ sqlalchemy
 pydantic
 python-jose[cryptography]
 passlib[bcrypt]
-
-Use:
-
-pip install -r requirements.txt
+python-dotenv
