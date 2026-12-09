@@ -106,29 +106,62 @@ const Facturacion = () => {
   }
 
   const doc = new jsPDF();
-  doc.setFontSize(18);
-  doc.text("TallerTech - Factura de Servicios", 14, 10);
-  doc.setFontSize(12);
-  doc.text(`Factura No: ${numFactura}`, 14, 20);
-  doc.text(`Fecha: ${fecha}`, 14, 30);
-  doc.text(`Cliente: ${clienteInfo.nombre}`, 14, 40);
-  doc.text(`Vehículo: ${vehiculoInfo.marca} - ${vehiculoSeleccionado}`, 14, 50);
+  const pageWidth = doc.internal.pageSize.getWidth();
+  let currentY = 10;
 
-  // 👇 Aquí es clave capturar el resultado correctamente
-  const result = autoTable(doc, {
-    startY: 60,
+  // 🔷 Título centrado
+  doc.setFontSize(18);
+  const title = "TallerTech - Factura de Servicios";
+  const textWidth = doc.getTextWidth(title);
+  doc.text(title, (pageWidth - textWidth) / 2, currentY);
+
+  // 🔷 Información general
+  currentY += 12;
+  doc.setFontSize(12);
+  doc.text(`Factura No: ${numFactura}`, 14, currentY);
+
+  currentY += 8;
+  doc.text(`Fecha: ${fecha}`, 14, currentY);
+
+  currentY += 8;
+  doc.text(`Cliente: ${clienteInfo.nombre}`, 14, currentY);
+
+  currentY += 8;
+  doc.text(`Vehículo: ${vehiculoInfo.marca} - ${vehiculoSeleccionado}`, 14, currentY);
+
+  // 🔷 Línea decorativa
+  currentY += 8;
+  doc.setDrawColor(150);
+  doc.line(14, currentY, pageWidth - 14, currentY);
+
+  // 🔷 Tabla de servicios
+  currentY += 6;
+  autoTable(doc, {
+    startY: currentY,
     head: [["Servicio", "Precio ($)"]],
     body: [...serviciosAuto, ...serviciosManuales].map((s) => [s.nombre, `$${s.precio}`]),
-    didDrawPage: () => {}, // Para evitar errores en algunos casos de rendering
+    margin: { left: 14, right: 14 },
+    styles: { fontSize: 11, cellPadding: 2 },
+    headStyles: { fillColor: [60, 141, 188] },
   });
 
-  const y = result && result.finalY ? result.finalY : 70;
+  currentY = (doc.lastAutoTable?.finalY ?? currentY + 20) + 10;
 
-  doc.text(`Subtotal: $${subtotal.toFixed(2)}`, 14, y + 10);
-  doc.text(`Impuestos (16%): $${impuestos.toFixed(2)}`, 14, y + 20);
-  doc.text(`Total: $${total.toFixed(2)}`, 14, y + 30);
+  // 🔷 Totales
+  doc.setFontSize(12);
+  doc.text(`Subtotal: $${subtotal.toFixed(2)}`, 14, currentY);
+  currentY += 8;
+  doc.text(`Impuestos (16%): $${impuestos.toFixed(2)}`, 14, currentY);
+  currentY += 8;
+  doc.text(`Total: $${total.toFixed(2)}`, 14, currentY);
 
-  // Guardar en backend (ya lo tienes bien)
+  // 🔷 Pie de página (opcional)
+  currentY += 16;
+  doc.setFontSize(10);
+  doc.setTextColor(120);
+  doc.text("Gracias por confiar en TallerTech.", 14, currentY);
+
+  // 🔷 Guardar factura en backend
   const id_factura = `FAC-${numFactura}`;
   await authFetch("http://localhost:8000/facturas", {
     method: "POST",
