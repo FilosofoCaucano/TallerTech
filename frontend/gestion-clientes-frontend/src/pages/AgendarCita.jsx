@@ -21,12 +21,15 @@ const AgendarCita = () => {
   const [citas, setCitas] = useState([]);
 
   const serviciosDisponibles = [
-    "Cambio de Aceite",
-    "Alineación y Balanceo",
-    "Cambio de Filtros",
-    "Revisión General",
-    "Cambio de Batería",
+    { id: "srv001", nombre: "Cambio de Aceite" },
+    { id: "srv002", nombre: "Alineación y Balanceo" },
+    { id: "srv003", nombre: "Cambio de Filtros" },
+    { id: "srv004", nombre: "Revisión General" },
+    { id: "srv005", nombre: "Cambio de Batería" },
   ];
+
+  const obtenerNombreServicio = (id) =>
+    serviciosDisponibles.find((s) => s.id === id)?.nombre ?? id;
 
   useEffect(() => {
     const cargarClientes = async () => {
@@ -91,7 +94,7 @@ const AgendarCita = () => {
     vehiculo: vehiculo,
     fecha: fecha,
     hora: hora,
-    servicio: servicio,
+    servicio: obtenerNombreServicio(servicio),
     email: email, // necesario para que emailjs lo use en tu plantilla
   };
 
@@ -212,9 +215,9 @@ const AgendarCita = () => {
         <label>🛠 Servicio:</label>
         <select name="servicio" value={cita.servicio} onChange={handleChange} required>
           <option value="">Selecciona un servicio</option>
-          {serviciosDisponibles.map((servicio, index) => (
-            <option key={index} value={servicio}>
-              {servicio}
+          {serviciosDisponibles.map((servicio) => (
+            <option key={servicio.id} value={servicio.id}>
+              {servicio.nombre}
             </option>
           ))}
         </select>
@@ -251,7 +254,7 @@ const AgendarCita = () => {
             <strong>Cliente:</strong> {obtenerNombreCliente(cita.id_cliente)} <br />
 <strong>Vehículo:</strong> {cita.placa} <br />
 
-            🗓 {cita.fecha} ⏰ {cita.hora} - {cita.servicio} <br />
+            🗓 {cita.fecha} ⏰ {cita.hora} - {obtenerNombreServicio(cita.id_servicio)} <br />
             📩 {cita.email} | 📞 {cita.telefono}
           </li>
         ))}
@@ -265,7 +268,7 @@ const AgendarCita = () => {
               <strong>Cliente:</strong> {obtenerNombreCliente(cita.id_cliente)} <br />
 <strong>Vehículo:</strong> {cita.placa} <br />
 
-              🕒 {cita.hora} - {cita.servicio}
+              🕒 {cita.hora} - {obtenerNombreServicio(cita.id_servicio)}
             </li>
           ))
         ) : (
