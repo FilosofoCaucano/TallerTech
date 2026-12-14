@@ -1,0 +1,31 @@
+name: docker
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Crear .env con claves de un solo uso
+        run: |
+          echo "SECRET_KEY=$(openssl rand -hex 32)" >> .env
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> .env
+      - name: Levantar base de datos, API y frontend
+        run: docker compose up -d --build
+      - name: Esperar a la API
+        run: curl --fail --silent --retry 20 --retry-delay 2 --retry-all-errors http://localhost:8000/
+      - name: Probar el flujo principal sobre PostgreSQL
+        run: python3 backend/tests/smoke.py
+      - name: Probar el frontend
+        run: curl --fail --silent http://localhost:5173/clientes | grep -q 'id="root"'
+      - name: Mostrar logs si algo falla
+        if: failure()
+        run: docker compose logs

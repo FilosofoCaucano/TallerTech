@@ -72,6 +72,7 @@ def crear_diagnostico_completo(diagnostico: DiagnosticoCompleto, db: Session = D
         fecha=diagnostico.fecha,
     )
     db.add(diag)
+    db.flush()  # El diagnóstico debe existir antes que sus detalles (clave foránea)
 
     # Crear detalles del diagnóstico
     for d in diagnostico.detalles:
@@ -79,7 +80,7 @@ def crear_diagnostico_completo(diagnostico: DiagnosticoCompleto, db: Session = D
             id_detalle=d.id_detalle,
             id_diagnostico=diagnostico.id_diagnostico,
             componente=d.componente,
-            valor=d.valor,
+            valor=str(d.valor),  # La columna es de texto
         )
         db.add(detalle)
 

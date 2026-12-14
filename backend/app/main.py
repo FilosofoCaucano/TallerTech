@@ -9,7 +9,7 @@ from app.routes import (
     auth  # Importamos el router de auth.py donde se definen las rutas /usuarios y /login
 )
 
-from app.models.database import engine, Base
+from app.models.database import engine, Base, SessionLocal
 from app.models import (
     cliente, vehiculo, servicio, cita, factura,
     diagnostico, inspeccion  
@@ -49,6 +49,10 @@ def read_root():
 
 # Crear todas las tablas (solo para desarrollo, no en producción)
 Base.metadata.create_all(bind=engine)
+
+# Servicios base: las citas y las facturas los referencian
+with SessionLocal() as db:
+    servicios.cargar_predefinidos(db)
 
 @app.get("/tablas-debug")
 def debug():

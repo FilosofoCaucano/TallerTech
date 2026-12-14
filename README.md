@@ -1,14 +1,15 @@
 # TallerTech
 
-> **English:** Management system for auto repair shops: customers, vehicles, appointments, inspections, diagnostics and invoicing. FastAPI + SQLAlchemy REST API with JWT login, and a React + Vite frontend. University project.
+> **English:** Management system for auto repair shops: customers, vehicles, appointments, inspections, diagnostics and invoicing. FastAPI + SQLAlchemy REST API with JWT login, and a React + Vite frontend. Runs on PostgreSQL with Docker Compose, or on SQLite without Docker. University project.
 
 Sistema de gestión para talleres de automóviles en Colombia: clientes, vehículos, citas, inspecciones, diagnósticos y facturación. Proyecto universitario.
 
 ## Tecnologías
 
 - **Backend:** FastAPI, SQLAlchemy, Pydantic, JWT (python-jose) y contraseñas cifradas con bcrypt (passlib)
-- **Base de datos:** SQLite
+- **Base de datos:** PostgreSQL con Docker, o SQLite para desarrollo rápido
 - **Frontend:** React 19, Vite, React Router, Axios y jsPDF
+- **Contenedores:** Docker Compose (base de datos, API y frontend con nginx)
 
 ## Estructura
 
@@ -21,22 +22,46 @@ TallerTech/
 │   │   ├── routes/      # Endpoints
 │   │   ├── schemas/     # Validación (Pydantic)
 │   │   └── utils/       # Seguridad y JWT
+│   ├── tests/           # Prueba del flujo principal
+│   ├── Dockerfile
 │   ├── .env.example
 │   └── requirements.txt
+├── docker-compose.yml
 └── frontend/
     └── gestion-clientes-frontend/   # Aplicación React
 ```
 
-## Cómo ejecutarlo
+## Cómo ejecutarlo con Docker
 
-Necesitas Python 3.11 o superior y Node.js. Los comandos son para PowerShell, desde la raíz del repositorio.
+Levanta PostgreSQL, la API y el frontend juntos. Solo necesitas Docker.
+
+1. Copia `.env.example` a `.env` y completa `SECRET_KEY` y `POSTGRES_PASSWORD`.
+2. Arranca todo:
+
+```powershell
+docker compose up --build
+```
+
+La aplicación abre en <http://localhost:5173> y la documentación de la API en <http://localhost:8000/docs>. Los datos quedan en el volumen `datos_postgres`.
+
+Para probar el flujo principal (cliente, vehículo, cita, diagnóstico y factura) con todo encendido:
+
+```powershell
+python backend/tests/smoke.py
+```
+
+GitHub Actions hace esta misma prueba sobre PostgreSQL en cada cambio.
+
+## Cómo ejecutarlo sin Docker
+
+Usa SQLite. Necesitas Python 3.11 o superior y Node.js. Los comandos son para PowerShell, desde la raíz del repositorio.
 
 ### Backend
 
 ```powershell
 cd backend
 python -m venv venv
-venv\Scriptsctivate
+venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env
 python -c "import secrets; print(secrets.token_hex(32))"
