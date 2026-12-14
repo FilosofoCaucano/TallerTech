@@ -59,7 +59,8 @@ const Reports = () => {
         // Ingresos agrupados por mes
         const ingresos = {};
         filtrados.forEach((c) => {
-          const fecha = new Date(c.fecha);
+          // Con hora local: sin ella, el día 1 cae en el mes anterior en Colombia
+          const fecha = new Date(`${c.fecha}T00:00:00`);
           const mes = fecha.toLocaleString("default", { month: "long", year: "numeric" });
           ingresos[mes] = (ingresos[mes] || 0) + c.costo;
         });

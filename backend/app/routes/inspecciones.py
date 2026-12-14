@@ -3,6 +3,8 @@ from sqlalchemy.orm import Session
 from app.models.database import SessionLocal
 from app.models.inspeccion import Inspeccion
 from app.schemas.inspeccion_schema import InspeccionBase, InspeccionOut
+from app.models.detalle_inspeccion import DetalleInspeccion
+from app.utils.auth_dependency import obtener_usuario_actual
 
 router = APIRouter()
 
@@ -16,6 +18,18 @@ def get_db():
 @router.get("/inspecciones", response_model=list[InspeccionOut])
 def listar_inspecciones(db: Session = Depends(get_db)):
     return db.query(Inspeccion).all()
+
+@router.get("/inspecciones/placa/{placa}", dependencies=[Depends(obtener_usuario_actual)])
+def listar_inspecciones_por_placa(placa: str, db: Session = Depends(get_db)):
+    """Una fila por cada parte inspeccionada, con la fecha de su inspección."""
+    filas = (
+        db.query(Inspeccion.fecha, DetalleInspeccion.parte, DetalleInspeccion.estado)
+        .join(DetalleInspeccion, DetalleInspeccion.id_inspeccion == Inspeccion.id_inspeccion)
+        .filter(Inspeccion.placa == placa)
+        .order_by(Inspeccion.fecha)
+        .all()
+    )
+    return [{"fecha": f.fecha, "parte": f.parte, "estado": f.estado} for f in filas]
 
 @router.get("/inspecciones/{id_inspeccion}", response_model=InspeccionOut)
 def obtener_inspeccion(id_inspeccion: str, db: Session = Depends(get_db)):

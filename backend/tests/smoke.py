@@ -48,7 +48,19 @@ llamar("POST", "/facturas", {
 llamar("POST", "/detalle-factura", {
     "id_detalle": f"{n}-f", "id_factura": factura, "id_servicio": "manual", "precio": 100,
 })
+llamar("POST", "/consumos", {
+    "id_consumo": f"{n}-c", "cliente_id": cliente, "vehiculo_id": placa,
+    "servicio": "Cambio de Aceite", "costo": 30, "fecha": "2027-01-15",
+})
+llamar("POST", "/inspecciones", {"id_inspeccion": f"I{n}", "placa": placa, "fecha": "2027-01-15"})
+llamar("POST", "/detalle-inspeccion", {
+    "id_detalle": f"{n}-i", "id_inspeccion": f"I{n}", "parte": "Luces", "estado": "Bueno",
+})
 
+assert any(c["id_consumo"] == f"{n}-c" for c in llamar("GET", "/consumos"))
+assert llamar("GET", f"/consumos/placa/{placa}")[0]["servicio"] == "Cambio de Aceite"
+assert llamar("GET", f"/facturas/placa/{placa}")[0]["id_factura"] == factura
+assert llamar("GET", f"/inspecciones/placa/{placa}")[0]["parte"] == "Luces"
 assert any(c["id"] == cliente for c in llamar("GET", "/clientes"))
 assert len(llamar("GET", f"/detalle-diagnostico-por-placa?placa={placa}")) == 2
 assert llamar("GET", f"/facturas/{factura}")["total"] == 116

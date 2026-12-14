@@ -8,6 +8,9 @@ class ConsumoBase(BaseModel):
     costo: float
     fecha: date
 
+class ConsumoCrear(ConsumoBase):
+    id_consumo: str
+
 class ConsumoOut(ConsumoBase):
     id_consumo: str
     class Config:

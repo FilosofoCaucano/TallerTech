@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.models.database import SessionLocal
 from app.models.factura import Factura
 from app.schemas.factura_schema import FacturaBase, FacturaOut
+from app.utils.auth_dependency import obtener_usuario_actual
 
 router = APIRouter()
 
@@ -16,6 +17,10 @@ def get_db():
 @router.get("/facturas", response_model=list[FacturaOut])
 def listar_facturas(db: Session = Depends(get_db)):
     return db.query(Factura).all()
+
+@router.get("/facturas/placa/{placa}", response_model=list[FacturaOut], dependencies=[Depends(obtener_usuario_actual)])
+def listar_facturas_por_placa(placa: str, db: Session = Depends(get_db)):
+    return db.query(Factura).filter(Factura.placa == placa).order_by(Factura.fecha).all()
 
 @router.get("/facturas/{id_factura}", response_model=FacturaOut)
 def obtener_factura(id_factura: str, db: Session = Depends(get_db)):
