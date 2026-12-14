@@ -37,8 +37,8 @@ const HistorialServicios = () => {
   const verDetalles = async (placa) => {
     try {
       const [inspeccionesRes, facturasRes, consumosRes] = await Promise.all([
-        authFetch(`${API_BASE}/inspecciones/${placa}`),
-        authFetch(`${API_BASE}/facturas/${placa}`),
+        authFetch(`${API_BASE}/inspecciones/placa/${placa}`),
+        authFetch(`${API_BASE}/facturas/placa/${placa}`),
         authFetch(`${API_BASE}/consumos/placa/${placa}`),
       ]);
 
@@ -149,7 +149,7 @@ doc.save("vehiculos_registrados.pdf");
               <ul>
                 {detalleVehiculo.facturas.map((f, idx) => (
                   <li key={idx}>
-                    {f.fecha} - Factura #{f.numFactura} - Total: ${f.total}
+                    {f.fecha} - Factura #{f.id_factura} - Total: ${f.total}
                   </li>
                 ))}
               </ul>

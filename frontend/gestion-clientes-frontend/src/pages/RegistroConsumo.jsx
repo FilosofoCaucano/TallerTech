@@ -67,10 +67,10 @@ const RegistroConsumo = () => {
 
     const consumo = {
       id_consumo: uuidv4(),
-      id_cliente: clienteSeleccionado,
-      placa: formData.placaVehiculo,
-      id_servicio: formData.servicio,
-      costo: formData.costo,
+      cliente_id: clienteSeleccionado,
+      vehiculo_id: formData.placaVehiculo,
+      servicio: servicios.find((s) => s.id_servicio === formData.servicio)?.nombre,
+      costo: parseFloat(formData.costo),
       fecha: formData.fecha,
     };
 
