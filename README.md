@@ -1,60 +1,75 @@
 # TallerTech
 
-> **English:** Management system for auto repair shops: customers, vehicles, appointments, inspections, diagnostics and invoicing. FastAPI + SQLAlchemy REST API with JWT login, and a React + Vite frontend. Runs on PostgreSQL with Docker Compose, or on SQLite without Docker. University project.
+Management system for auto repair shops in Colombia: customers, vehicles, appointments, inspections, diagnostics and invoicing. A FastAPI REST API with JWT login and a React frontend, running on PostgreSQL with Docker Compose. University project.
 
-Sistema de gestión para talleres de automóviles en Colombia: clientes, vehículos, citas, inspecciones, diagnósticos y facturación. Proyecto universitario.
+> **En español:** sistema de gestión para talleres de automóviles: clientes, vehículos, citas, inspecciones, diagnósticos y facturación. API en FastAPI con login JWT y frontend en React, sobre PostgreSQL con Docker Compose. Proyecto universitario. Los pasos de abajo sirven igual: los comandos no cambian.
 
-## Tecnologías
+## Architecture
 
-- **Backend:** FastAPI, SQLAlchemy, Pydantic, JWT (python-jose) y contraseñas cifradas con bcrypt (passlib)
-- **Base de datos:** PostgreSQL con Docker, o SQLite para desarrollo rápido
-- **Frontend:** React 19, Vite, React Router, Axios y jsPDF
-- **Contenedores:** Docker Compose (base de datos, API y frontend con nginx)
+```mermaid
+flowchart LR
+    user([Browser]) -->|"localhost:5173"| front["Frontend<br/>React + Vite<br/>served by nginx"]
+    user -->|"REST + JWT<br/>localhost:8000"| api["Backend<br/>FastAPI + SQLAlchemy<br/>Pydantic schemas"]
+    api -->|SQL| db[("PostgreSQL 17<br/>volume: datos_postgres")]
+    ci["GitHub Actions"] -.->|"docker compose up<br/>+ smoke test"| api
+```
 
-## Estructura
+- **Frontend:** the React app is built with Vite and served as static files by nginx. The browser loads it and then calls the API directly.
+- **Backend:** FastAPI routes (`routes/`) validate input with Pydantic (`schemas/`) and read and write through SQLAlchemy models (`models/`). Customer, consumption, inspection and invoice routes require a JWT from the login endpoint.
+- **Database:** PostgreSQL in Docker, with data kept in a named volume. Without Docker, the same models run on SQLite.
+- **CI:** on every push and pull request, GitHub Actions starts the three containers and runs the main flow (customer, vehicle, appointment, diagnosis and invoice) against PostgreSQL.
+
+## Tech stack
+
+- **Backend:** FastAPI, SQLAlchemy, Pydantic, JWT (python-jose) and bcrypt password hashing (passlib)
+- **Database:** PostgreSQL with Docker, or SQLite for quick local development
+- **Frontend:** React 19, Vite, React Router, Axios, Chart.js and jsPDF
+- **Containers:** Docker Compose (database, API, and frontend on nginx)
+
+## Project structure
 
 ```text
 TallerTech/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py      # Arranque de la API
-│   │   ├── models/      # Tablas (SQLAlchemy) y conexión a la base de datos
+│   │   ├── main.py      # API entry point
+│   │   ├── models/      # Tables (SQLAlchemy) and database connection
 │   │   ├── routes/      # Endpoints
-│   │   ├── schemas/     # Validación (Pydantic)
-│   │   └── utils/       # Seguridad y JWT
-│   ├── tests/           # Prueba del flujo principal
+│   │   ├── schemas/     # Validation (Pydantic)
+│   │   └── utils/       # Security and JWT
+│   ├── tests/           # Main-flow test
 │   ├── Dockerfile
 │   ├── .env.example
 │   └── requirements.txt
 ├── docker-compose.yml
 └── frontend/
-    └── gestion-clientes-frontend/   # Aplicación React
+    └── gestion-clientes-frontend/   # React app
 ```
 
-## Cómo ejecutarlo con Docker
+## Run it with Docker
 
-Levanta PostgreSQL, la API y el frontend juntos. Solo necesitas Docker.
+Starts PostgreSQL, the API and the frontend together. You only need Docker.
 
-1. Copia `.env.example` a `.env` y completa `SECRET_KEY` y `POSTGRES_PASSWORD`.
-2. Arranca todo:
+1. Copy `.env.example` to `.env` and fill in `SECRET_KEY` and `POSTGRES_PASSWORD`.
+2. Start everything:
 
 ```powershell
 docker compose up --build
 ```
 
-La aplicación abre en <http://localhost:5173> y la documentación de la API en <http://localhost:8000/docs>. Los datos quedan en el volumen `datos_postgres`.
+The app opens at <http://localhost:5173> and the API docs at <http://localhost:8000/docs>. Data is stored in the `datos_postgres` volume.
 
-Para probar el flujo principal (cliente, vehículo, cita, diagnóstico y factura) con todo encendido:
+To test the main flow (customer, vehicle, appointment, diagnosis and invoice) while everything is running:
 
 ```powershell
 python backend/tests/smoke.py
 ```
 
-GitHub Actions hace esta misma prueba sobre PostgreSQL en cada cambio.
+GitHub Actions runs this same test on PostgreSQL for every change.
 
-## Cómo ejecutarlo sin Docker
+## Run it without Docker
 
-Usa SQLite. Necesitas Python 3.11 o superior y Node.js. Los comandos son para PowerShell, desde la raíz del repositorio.
+Uses SQLite. You need Python 3.11 or later and Node.js. Commands are for PowerShell, from the repository root.
 
 ### Backend
 
@@ -67,17 +82,17 @@ copy .env.example .env
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Pega la clave generada en `SECRET_KEY`, dentro de `backend/.env`, y arranca la API:
+Paste the generated key into `SECRET_KEY` in `backend/.env`, then start the API:
 
 ```powershell
 python -m uvicorn app.main:app --reload
 ```
 
-Las tablas se crean solas en el primer arranque. La documentación interactiva queda en <http://localhost:8000/docs>.
+Tables are created on first start. Interactive docs are at <http://localhost:8000/docs>.
 
 ### Frontend
 
-En otra terminal:
+In another terminal:
 
 ```powershell
 cd frontend/gestion-clientes-frontend
@@ -85,21 +100,21 @@ npm install
 npm run dev
 ```
 
-La aplicación abre en <http://localhost:5173>.
+The app opens at <http://localhost:5173>.
 
-## Autenticación
+## Authentication
 
-1. Crea un usuario con `POST /usuarios`.
-2. Inicia sesión con `POST /login`.
+1. Create a user with `POST /usuarios`.
+2. Log in with `POST /login`.
 
-Ambos reciben el mismo cuerpo:
+Both take the same body (field names are in Spanish, as in the API):
 
 ```json
-{ "id_usuario": "tu_usuario", "contraseña": "tu_contraseña" }
+{ "id_usuario": "your_username", "contraseña": "your_password" }
 ```
 
-El login devuelve un token que se envía en la cabecera `Authorization: Bearer <token>`.
+Login returns a token, sent in the `Authorization: Bearer <token>` header.
 
-## Autores
+## Authors
 
-Desarrollado por Willi y Ricardo.
+Built by Willi and Ricardo.
