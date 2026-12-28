@@ -11,6 +11,7 @@ class VehiculoOut(BaseModel):
     placa: str
     marca: str
     modelo: str
+    cliente_nombre: Optional[str] = None
 
     class Config:
         from_attributes = True

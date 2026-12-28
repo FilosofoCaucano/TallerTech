@@ -51,7 +51,7 @@ const Login = () => {
     if (response.ok) {
       // Guarda el token en localStorage después del login exitoso
       localStorage.setItem("token", data.access_token); 
-      navigate("/clientes");
+      navigate("/perfil-taller");
     } else {
       setError("❌ Usuario o contraseña incorrectos");
     }
